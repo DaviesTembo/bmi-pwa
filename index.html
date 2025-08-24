@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BMI Calculator (Offline PWA)</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d6efd">
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;
+      background:linear-gradient(135deg,#4facfe,#00f2fe);font-family:system-ui,Arial}
+    .card{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);
+      border-radius:20px;padding:24px;box-shadow:0 12px 30px rgba(0,0,0,.2);width:min(92vw,420px)}
+    input,button{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:16px}
+    button{border:none;background:#0d6efd;color:#fff;font-weight:700;cursor:pointer}
+    .muted{opacity:.8;font-size:12px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eee;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>⚖️ BMI Calculator</h2>
+    <p class="muted">Works offline after first load — no server needed.</p>
+    <label>Weight (kg)</label>
+    <input id="w" type="number" step="0.1" placeholder="e.g., 75.5">
+    <label style="margin-top:10px">Height (cm)</label>
+    <input id="h" type="number" step="0.1" placeholder="e.g., 175">
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button id="calc">Calculate BMI</button>
+      <button id="reset" style="background:#fff;color:#333;border:1px solid #ddd">Reset</button>
+    </div>
+    <div id="out" style="margin-top:14px;display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Your Result</strong>
+        <span id="cat" class="pill">—</span>
+      </div>
+      <div id="bmi" style="font-size:40px;font-weight:900;margin-top:6px">—</div>
+      <div class="muted">Healthy range: 18.5 – 24.9</div>
+      <div class="muted" style="margin-top:6px"><b>Formula:</b> BMI = kg ÷ (m²)</div>
+    </div>
+  </div>
+  <script>
+    const w=document.getElementById('w'), h=document.getElementById('h'),
+          out=document.getElementById('out'), cat=document.getElementById('cat'), bmi=document.getElementById('bmi');
+    // restore last inputs
+    w.value=localStorage.getItem('w')||""; h.value=localStorage.getItem('h')||"";
+    document.getElementById('calc').onclick=()=>{
+      const W=parseFloat(w.value), Hcm=parseFloat(h.value);
+      if(!W||!Hcm){ out.style.display='none'; return; }
+      const Hm=Hcm/100, val=(W/(Hm*Hm));
+      const v=Number.isFinite(val)?val.toFixed(1):"—";
+      bmi.textContent=v;
+      let c='—', bg='#eee';
+      if(val<18.5){ c='Underweight 😕'; bg='#ffe08a'; }
+      else if(val<25){ c='Normal ✅'; bg='#b7f0b2'; }
+      else if(val<30){ c='Overweight ⚠️'; bg='#ffd6a5'; }
+      else { c='Obese ❌'; bg='#ffadad'; }
+      cat.textContent=c; cat.style.background=bg;
+      out.style.display='block';
+      localStorage.setItem('w',w.value); localStorage.setItem('h',h.value);
+    };
+    document.getElementById('reset').onclick=()=>{
+      w.value=''; h.value=''; out.style.display='none';
+      localStorage.removeItem('w'); localStorage.removeItem('h');
+    };
+    // PWA: register service worker
+    if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+  </script>
+</body>
+</html>
